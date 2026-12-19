@@ -1,0 +1,412 @@
+<!DOCTYPE index.html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembuat GIF Animasi Iklan - Cenderawasih Buku Warung</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Library gif.js untuk membuat dan mengunduh file GIF langsung di browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-emerald-400">Pembuat GIF Animasi Iklan</h1>
+        <p class="text-xs text-slate-400">Ubah gambar promosi Cenderawasih Buku Warung menjadi GIF siap posting</p>
+      </div>
+      <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold border border-emerald-500/20">
+        100% Di Browser
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Panel Kontrol (Kiri) -->
+    <div class="lg:col-span-5 space-y-5">
+      <!-- 1. Upload Gambar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+          Unggah Gambar Iklan
+        </h2>
+        <label class="block w-full border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-xl p-4 text-center cursor-pointer transition bg-slate-950/50">
+          <input type="file" id="imageInput" accept="image/*" class="hidden">
+          <div class="text-emerald-400 font-medium text-sm mb-1">Klik untuk pilih gambar</div>
+          <div class="text-xs text-slate-400">Mendukung JPG, PNG, WebP (disarankan 1024×1024)</div>
+        </label>
+        <p id="fileName" class="text-xs text-slate-400 truncate hidden"></p>
+      </div>
+
+      <!-- 2. Pengaturan Animasi -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+          Pilih Efek Animasi
+        </h2>
+
+        <div class="grid grid-cols-2 gap-2" id="effectButtons">
+          <button type="button" data-effect="shine_zoom" class="effect-btn active px-3 py-2.5 rounded-xl text-xs font-semibold border border-emerald-500 bg-emerald-500/20 text-emerald-300 transition">
+            ✨ Kilau & Zoom
+          </button>
+          <button type="button" data-effect="ken_burns" class="effect-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-500 transition">
+            🔍 Zoom Halus
+          </button>
+          <button type="button" data-effect="pulse" class="effect-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-500 transition">
+            💓 Denyut Halus
+          </button>
+          <button type="button" data-effect="sparkle" class="effect-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-500 transition">
+            🌟 Partikel Emas
+          </button>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-slate-800">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">Kecepatan Animasi</span>
+              <span id="durationLabel" class="text-emerald-400 font-semibold">2.5 detik</span>
+            </div>
+            <input type="range" id="durationInput" min="1.5" max="5" step="0.5" value="2.5" class="w-full accent-emerald-500">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">Ukuran Output GIF</span>
+              <span class="text-slate-300 font-medium">Ringan untuk WA/IG</span>
+            </div>
+            <select id="sizeSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+              <option value="512" selected>512 × 512 px (Cepat & Ringan)</option>
+              <option value="720">720 × 720 px (Jernih)</option>
+              <option value="1024">1024 × 1024 px (HD - Agak Berat)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Opsi Badge Teks -->
+        <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+          <label for="badgeToggle" class="text-xs text-slate-300 cursor-pointer">
+            Tampilkan badge berkedip ("OFFLINE & GRATIS")
+          </label>
+          <input type="checkbox" id="badgeToggle" class="w-4 h-4 accent-emerald-500 cursor-pointer">
+        </div>
+      </div>
+
+      <!-- 3. Tombol Unduh -->
+      <div class="space-y-2">
+        <button id="exportBtn" disabled class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-sm text-white shadow-lg shadow-emerald-900/30 transition flex items-center justify-center gap-2">
+          <span>⬇️ Buat & Unduh File GIF</span>
+        </button>
+
+        <!-- Progress Bar -->
+        <div id="progressWrap" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span id="progressText" class="text-slate-300">Merender frame...</span>
+            <span id="progressPct" class="text-emerald-400 font-bold">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Area Preview (Kanan) -->
+    <div class="lg:col-span-7 flex flex-col">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col items-center justify-center">
+        <div class="w-full max-w-[512px] aspect-square bg-slate-950 rounded-xl border border-slate-800 overflow-hidden flex items-center justify-center relative">
+          <canvas id="previewCanvas" width="512" height="512"></canvas>
+          <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+            <div class="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-2xl mb-3">🖼️</div>
+            <p class="text-sm font-semibold text-slate-300">Belum ada gambar dipilih</p>
+            <p class="text-xs text-slate-500 mt-1">Silakan unggah gambar iklan Anda di panel kiri untuk melihat pratinjau animasi secara langsung.</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 mt-3 text-center">
+          Pratinjau animasi berjalan otomatis. Klik <b>Buat & Unduh File GIF</b> untuk menyimpan hasil.
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const fileNameEl = document.getElementById('fileName');
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    const emptyState = document.getElementById('emptyState');
+    const exportBtn = document.getElementById('exportBtn');
+    const durationInput = document.getElementById('durationInput');
+    const durationLabel = document.getElementById('durationLabel');
+    const sizeSelect = document.getElementById('sizeSelect');
+    const badgeToggle = document.getElementById('badgeToggle');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const progressPct = document.getElementById('progressPct');
+    const effectBtns = document.querySelectorAll('.effect-btn');
+
+    let loadedImg = null;
+    let currentEffect = 'shine_zoom';
+    let durationSec = 2.5;
+    let animStart = performance.now();
+    let isExporting = false;
+
+    // Generate fixed particles for deterministic looping sparkle effect
+    const particles = Array.from({ length: 24 }, (_, i) => ({
+      x: (Math.sin(i * 12.9898) * 43758.5453) % 1,
+      y: (Math.sin(i * 78.233) * 43758.5453) % 1,
+      size: 2 + (i % 4) * 1.5,
+      phase: (i / 24) * Math.PI * 2,
+      speed: 1 + (i % 2)
+    })).map(p => ({
+      ...p,
+      x: Math.abs(p.x),
+      y: Math.abs(p.y)
+    }));
+
+    // Handle image upload
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImg = img;
+          emptyState.classList.add('hidden');
+          exportBtn.disabled = false;
+          fileNameEl.textContent = 'File: ' + file.name;
+          fileNameEl.classList.remove('hidden');
+          animStart = performance.now();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Handle effect selection
+    effectBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        effectBtns.forEach(b => {
+          b.className = 'effect-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-500 transition';
+        });
+        btn.className = 'effect-btn active px-3 py-2.5 rounded-xl text-xs font-semibold border border-emerald-500 bg-emerald-500/20 text-emerald-300 transition';
+        currentEffect = btn.dataset.effect;
+        animStart = performance.now();
+      });
+    });
+
+    durationInput.addEventListener('input', (e) => {
+      durationSec = parseFloat(e.target.value);
+      durationLabel.textContent = durationSec.toFixed(1) + ' detik';
+    });
+
+    // Draw a single frame at normalized progress t (0..1)
+    function drawFrame(targetCtx, w, h, img, t, effect, showBadge) {
+      targetCtx.clearRect(0, 0, w, h);
+      targetCtx.fillStyle = '#071b26';
+      targetCtx.fillRect(0, 0, w, h);
+
+      // Compute zoom scale based on effect
+      let scale = 1.0;
+      const wave = 0.5 - 0.5 * Math.cos(t * Math.PI * 2); // Smooth 0 -> 1 -> 0 loop
+
+      if (effect === 'ken_burns') {
+        scale = 1.0 + wave * 0.08;
+      } else if (effect === 'shine_zoom') {
+        scale = 1.0 + wave * 0.05;
+      } else if (effect === 'pulse') {
+        scale = 1.0 + Math.abs(Math.sin(t * Math.PI * 2)) * 0.04;
+      } else if (effect === 'sparkle') {
+        scale = 1.0 + wave * 0.03;
+      }
+
+      // Draw image centered with cover aspect ratio
+      const imgAspect = img.width / img.height;
+      const canvasAspect = w / h;
+      let drawW = w, drawH = h;
+      if (imgAspect > canvasAspect) {
+        drawH = h;
+        drawW = h * imgAspect;
+      } else {
+        drawW = w;
+        drawH = w / imgAspect;
+      }
+
+      targetCtx.save();
+      targetCtx.translate(w / 2, h / 2);
+      targetCtx.scale(scale, scale);
+      targetCtx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      targetCtx.restore();
+
+      // Diagonal light shine sweep
+      if (effect === 'shine_zoom') {
+        const shinePos = -w * 0.6 + t * (w * 2.2);
+        const grad = targetCtx.createLinearGradient(shinePos - w * 0.25, 0, shinePos + w * 0.25, h * 0.6);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.5, 'rgba(255,255,255,0.28)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        targetCtx.fillStyle = grad;
+        targetCtx.fillRect(0, 0, w, h);
+      }
+
+      // Golden sparkles
+      if (effect === 'sparkle') {
+        particles.forEach(p => {
+          const alpha = Math.max(0, Math.sin(t * Math.PI * 2 * p.speed + p.phase));
+          const px = p.x * w;
+          const py = ((p.y - t * 0.12 + 1) % 1) * h;
+          targetCtx.save();
+          targetCtx.globalAlpha = alpha * 0.9;
+          targetCtx.fillStyle = '#facc15';
+          targetCtx.shadowColor = '#f59e0b';
+          targetCtx.shadowBlur = w * 0.02;
+          targetCtx.beginPath();
+          targetCtx.arc(px, py, (p.size * w) / 512, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.restore();
+        });
+      }
+
+      // Optional blinking promo badge
+      if (showBadge) {
+        const pulse = 0.92 + 0.08 * Math.sin(t * Math.PI * 4);
+        const bw = w * 0.34;
+        const bh = h * 0.075;
+        const bx = w - bw - w * 0.04;
+        const by = h * 0.04;
+
+        targetCtx.save();
+        targetCtx.translate(bx + bw / 2, by + bh / 2);
+        targetCtx.scale(pulse, pulse);
+        targetCtx.fillStyle = '#f2b707';
+        roundRect(targetCtx, -bw / 2, -bh / 2, bw, bh, bh / 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#0f2b26';
+        targetCtx.font = `800 ${Math.round(w * 0.028)}px Inter, sans-serif`;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText('OFFLINE & GRATIS', 0, 1);
+        targetCtx.restore();
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Live preview loop
+    function animate(now) {
+      if (loadedImg && !isExporting) {
+        const elapsed = (now - animStart) / 1000;
+        const t = (elapsed % durationSec) / durationSec;
+        drawFrame(ctx, canvas.width, canvas.height, loadedImg, t, currentEffect, badgeToggle.checked);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // Create worker blob URL to avoid CORS issues with gif.worker.js
+    async function getWorkerScriptURL() {
+      const resp = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
+      const text = await resp.text();
+      const blob = new Blob([text], { type: 'application/javascript' });
+      return URL.createObjectURL(blob);
+    }
+
+    // Export GIF
+    exportBtn.addEventListener('click', async () => {
+      if (!loadedImg || isExporting) return;
+      isExporting = true;
+      exportBtn.disabled = true;
+      progressWrap.classList.remove('hidden');
+      progressText.textContent = 'Menyiapkan encoder GIF...';
+      progressBar.style.width = '5%';
+      progressPct.textContent = '5%';
+
+      try {
+        const workerScript = await getWorkerScriptURL();
+        const size = parseInt(sizeSelect.value, 10);
+        const fps = 12;
+        const totalFrames = Math.round(durationSec * fps);
+        const delay = Math.round(1000 / fps);
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = size;
+        offCanvas.height = size;
+        const offCtx = offCanvas.getContext('2d');
+
+        const gif = new GIF({
+          workers: 2,
+          quality: 10,
+          width: size,
+          height: size,
+          workerScript
+        });
+
+        for (let i = 0; i < totalFrames; i++) {
+          const t = i / totalFrames;
+          drawFrame(offCtx, size, size, loadedImg, t, currentEffect, badgeToggle.checked);
+          gif.addFrame(offCtx, { copy: true, delay });
+        }
+
+        progressText.textContent = 'Mengompresi GIF...';
+        gif.on('progress', (p) => {
+          const pct = Math.round(p * 100);
+          progressBar.style.width = pct + '%';
+          progressPct.textContent = pct + '%';
+        });
+
+        gif.on('finished', (blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'cenderawasih-buku-warung-iklan.gif';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+
+          progressText.textContent = 'Selesai! File GIF diunduh.';
+          progressBar.style.width = '100%';
+          progressPct.textContent = '100%';
+          isExporting = false;
+          exportBtn.disabled = false;
+        });
+
+        gif.render();
+      } catch (err) {
+        progressText.textContent = 'Gagal membuat GIF. Coba muat ulang halaman.';
+        isExporting = false;
+        exportBtn.disabled = false;
+      }
+    });
+
+    window.onload = function () {
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
